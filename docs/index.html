@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twisted Metal: Crossroads, a free fan-made car combat game</title>
+<meta name="description" content="A free, fan-made car combat game for Windows. Pick a driver, load up on missiles and be the last one standing.">
+<meta name="theme-color" content="#120d0b">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Twisted Metal: Crossroads">
+<meta property="og:description" content="A free, fan-made car combat game for Windows. Pick a driver, load up on missiles and be the last one standing.">
+<meta property="og:url" content="https://12feihu.github.io/crossroads/">
+<meta property="og:image" content="https://12feihu.github.io/crossroads/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.png">
+<style>
+:root{
+  --tar:#120d0b; --tar2:#1c1512; --line:#3a2d27;
+  --bone:#eadfc4; --dim:#ab9d86; --red:#c81e14; --amber:#f2a833; --teal:#4fd6b6;
+  --title:Impact,Haettenschweiler,"Franklin Gothic Bold","Arial Narrow Bold","sans-serif-condensed",sans-serif;
+  --body:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --pad:clamp(20px,5vw,72px);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;background:var(--tar)}
+body{margin:0;overflow-x:clip;color:var(--bone);font:17px/1.6 var(--body);-webkit-text-size-adjust:100%}
+img{max-width:100%;height:auto;display:block}
+a{color:var(--amber);text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--amber);outline-offset:4px}
+h1,h2,h3{font-family:var(--title);font-weight:400;text-transform:uppercase;letter-spacing:.015em;line-height:1.02;margin:0;text-wrap:balance}
+h2{font-size:clamp(34px,5.4vw,64px)}
+p{margin:0;max-width:62ch;text-wrap:pretty}
+.wrap{max-width:1240px;margin:0 auto;padding:0 var(--pad)}
+section{padding:clamp(64px,9vw,120px) 0}
+.lead{color:var(--dim);margin-top:14px;font-size:18px}
+
+/* a stroke of the game's own brush behind words */
+.brush{position:relative;display:inline-block;isolation:isolate;text-decoration:none;color:#fff4dc;font-family:var(--title);text-transform:uppercase;letter-spacing:.03em}
+.brush::before{content:"";position:absolute;z-index:-1;inset:-14% -5%;background:var(--red);-webkit-mask:url(brush.webp) center/100% 100% no-repeat;mask:url(brush.webp) center/100% 100% no-repeat;transition:background .15s,transform .15s}
+a.brush:hover::before{background:#ea2c1d;transform:scale(1.03,1.06)}
+.get{font-size:clamp(26px,3.4vw,40px);padding:16px 44px;line-height:1.1;text-align:center}
+
+/* the road */
+.hero{position:relative;min-height:100svh;display:flex;flex-direction:column;overflow:hidden;padding:0}
+.hero video,.hero .still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 60%}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(18,13,11,.62) 0%,rgba(18,13,11,.12) 34%,rgba(18,13,11,.35) 62%,var(--tar) 100%)}
+.hero>*:not(video):not(.still){position:relative;z-index:1}
+.top{display:flex;justify-content:flex-end;align-items:center;gap:22px;padding:20px var(--pad);font-size:15px}
+.top a{color:var(--bone);text-decoration:none}
+.top a:hover{text-decoration:underline}
+.sound{background:none;border:0;color:var(--bone);font:inherit;cursor:pointer;padding:8px 0;margin-right:auto;display:flex;gap:9px;align-items:center;text-align:left}
+.sound svg{width:20px;height:20px;flex:none}
+.sound:hover span{text-decoration:underline}
+.pitch{margin:auto;padding:12px var(--pad) 56px;text-align:center;display:flex;flex-direction:column;align-items:center}
+.pitch h1{width:min(720px,88vw)}
+.pitch .say{font-size:clamp(18px,2vw,22px);margin:20px 0 38px;text-shadow:0 1px 8px #000;max-width:34em}
+.fine{color:var(--bone);opacity:.86;font-size:15px;margin-top:26px;text-shadow:0 1px 6px #000}
+.notice{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--tar2);padding:20px 0}
+.notice p{margin:0 auto;text-align:center;color:var(--dim);max-width:80ch}
+.notice b{color:var(--amber);font-weight:600}
+
+/* the garage */
+.garage{background:radial-gradient(60% 50% at 62% 58%,#4a2118 0%,rgba(74,33,24,0) 70%),var(--tar)}
+.stage{display:grid;grid-template-columns:minmax(270px,4fr) 7fr;gap:28px;align-items:center;margin-top:34px;min-height:500px}
+.stage .who h3{font-size:clamp(44px,6vw,82px)}
+.stage .driver{color:var(--teal);font-weight:600;margin:12px 0 16px}
+.stage .special{margin-top:20px;color:var(--dim)}
+.stage .special b{display:block;font:400 25px/1.2 var(--title);color:var(--amber);letter-spacing:.03em;text-transform:uppercase}
+.stage figure{margin:0;height:500px;display:flex;align-items:center;justify-content:center;position:relative}
+.stage figure::before{content:"";position:absolute;left:8%;right:8%;bottom:7%;height:60px;background:radial-gradient(closest-side,rgba(0,0,0,.75),transparent)}
+.stage figure img{position:relative;max-height:100%;width:auto;object-fit:contain;filter:drop-shadow(0 18px 20px rgba(0,0,0,.5))}
+.stage figure img.in{animation:roll .45s cubic-bezier(.2,.8,.3,1)}
+@keyframes roll{from{transform:translateX(70px);opacity:0}}
+.row{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin-top:22px}
+.row button{background:var(--tar2);border:1px solid var(--line);border-bottom-width:3px;color:var(--dim);padding:10px 8px 9px;cursor:pointer;font:400 15px/1.1 var(--title);letter-spacing:.03em;text-transform:uppercase;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.row img{height:62px;width:100%;object-fit:contain}
+.row button:hover{color:var(--bone);border-color:#6d5548}
+.row button[aria-pressed=true]{color:#fff4dc;border-color:var(--red);background:#2b1613}
+.also{margin-top:30px;color:var(--dim)}
+
+/* the billboards */
+.boards{display:grid;grid-template-columns:repeat(3,1fr);gap:34px;margin-top:48px}
+.board .ad{background:#0b0807;padding:9px;position:relative;box-shadow:0 14px 30px rgba(0,0,0,.45)}
+.board .ad::before,.board .ad::after{content:"";position:absolute;top:100%;width:9px;height:34px;background:#2c221d}
+.board .ad::before{left:22%}.board .ad::after{right:22%}
+.board p{margin-top:50px;color:var(--dim)}
+
+.shots{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.shots img{width:100%;height:100%;object-fit:cover}
+
+/* modes */
+.modes{margin:40px 0 0;display:grid;grid-template-columns:1fr 1fr;column-gap:64px}
+.modes div{display:grid;grid-template-columns:150px 1fr;gap:18px;padding:17px 0;border-top:1px solid var(--line)}
+.modes dt{font:400 24px/1.25 var(--title);text-transform:uppercase;letter-spacing:.02em}
+.modes dd{margin:0;color:var(--dim)}
+
+/* install */
+.install{background:var(--tar2)}
+.steps{list-style:none;counter-reset:s;margin:44px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:40px}
+.steps li{counter-increment:s}
+.steps li::before{content:counter(s);font:400 64px/1 var(--title);color:var(--red)}
+.steps h3{font-size:27px;margin:10px 0 10px}
+.steps p{color:var(--dim)}
+.need{margin-top:52px;padding-top:28px;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:28px 64px}
+.need h3{font-size:22px;margin-bottom:8px}
+.need p{color:var(--dim)}
+.again{margin-top:60px;text-align:center}
+
+.own{display:grid;grid-template-columns:5fr 6fr;gap:28px 72px}
+.own p+p{margin-top:16px}
+.own .r{color:var(--dim)}
+
+footer{border-top:1px solid var(--line);padding:52px 0 64px;color:var(--dim);font-size:15px}
+footer .cols{display:grid;grid-template-columns:1fr 1fr;gap:28px 64px}
+footer p+p{margin-top:12px}
+footer b{color:var(--bone);font-weight:600}
+
+@media (max-width:900px){
+  .stage{grid-template-columns:1fr;min-height:0;gap:10px}
+  .stage figure{height:min(74vw,420px);order:-1}
+  .stage .who{min-height:265px}
+  .row{display:flex;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x proximity}
+  .row button{flex:0 0 108px;scroll-snap-align:center}
+  .boards{grid-template-columns:1fr;max-width:560px}
+  .modes,.own,.need,footer .cols{grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr;gap:28px}
+}
+@media (max-width:560px){
+  .shots{grid-template-columns:1fr}
+  .modes div{grid-template-columns:118px 1fr;gap:14px}
+  .modes dt{font-size:20px}
+  .get{padding:15px 30px}
+  .top{gap:16px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .stage figure img.in{animation:none}
+  .brush::before{transition:none}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <img class="still" src="road.jpg" alt="">
+  <video id="road" muted loop playsinline preload="metadata" poster="road.jpg" aria-hidden="true"><source src="road.mp4" type="video/mp4"></video>
+  <nav class="top" aria-label="Page">
+    <button class="sound" id="sound" aria-pressed="false">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path id="ico" d="M8 5v14l11-7z"/></svg><span>Play the theme</span>
+    </button>
+    <a href="#garage">Roster</a>
+    <a href="#install">Install</a>
+    <a href="https://github.com/12feihu/crossroads">GitHub</a>
+  </nav>
+  <div class="pitch">
+    <h1><img src="logo.webp" width="1000" height="418" alt="Twisted Metal: Crossroads"></h1>
+    <p class="say">Pick a driver. Load up on missiles. Be the last one standing, and Calypso grants your wish.</p>
+    <a class="brush get" href="https://github.com/12feihu/crossroads/releases/latest/download/CrossroadsLauncher.zip">Download for Windows</a>
+    <p class="fine"><span id="ver">Free</span>. The launcher is about 106 MB, and then fetches the game (about 1.5 GB).</p>
+  </div>
+</header>
+
+<div class="notice"><div class="wrap"><p><b>This is an early version.</b> All game modes are unfinished, most of the game still uses prototype models and early ideas, and on-foot gameplay is experimental. A lot will change.</p></div></div>
+
+<main>
+<section class="garage" id="garage">
+  <div class="wrap">
+    <h2>Eight new ways to lose your license</h2>
+    <p class="lead">Contestants made for Crossroads. Pick one to take a look.</p>
+    <div class="stage" aria-live="polite">
+      <div class="who">
+        <h3 id="v-name">House Call</h3>
+        <p class="driver" id="v-driver">Dr. Winnie Achterberg</p>
+        <p id="v-bio">The last doctor in the county who still makes house calls. Nobody has ever called her twice.</p>
+        <p class="special">Special <b id="v-special">Going Viral</b></p>
+      </div>
+      <figure><img id="v-img" src="house_call.webp" alt="House Call"></figure>
+    </div>
+    <div class="row" id="row"></div>
+    <p class="also">Our own takes on Sweet Tooth, Darkside, Axel and other old rivals are in there too, next to wildcards from other games.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Wish you were here</h2>
+    <p class="lead">Three battlegrounds made for Crossroads, among many more.</p>
+    <div class="boards">
+      <div class="board"><div class="ad"><img src="ad_four_corners.webp" width="960" height="480" loading="lazy" alt="Billboard: Greetings from Four Corners. One road in."></div><p>Midnight, where Highway 666 crosses Route 13. Every driver in the contest made their deal here.</p></div>
+      <div class="board"><div class="ad"><img src="ad_gridlock.webp" width="960" height="480" loading="lazy" alt="Billboard: Gridlock. You'll never leave."></div><p>A walled-off downtown on five levels, from the elevated tracks to the metro tunnel, with the power back on for one night.</p></div>
+      <div class="board"><div class="ad"><img src="ad_sea_crest.webp" width="960" height="480" loading="lazy" alt="Billboard: Sea Crest. The ocean comes to you."></div><p>A resort town the sea keeps taking back. When the siren sounds, get off the beach.</p></div>
+    </div>
+  </div>
+</section>
+
+<div class="shots">
+  <img src="shot_fire.webp" width="1280" height="720" loading="lazy" alt="Dusk and Dawn chase a frozen Back Nine past a wall of burning gasoline in Sea Crest">
+  <img src="shot_undertow.webp" width="1280" height="720" loading="lazy" alt="Dusk and Dawn ride past a burning wreck under the Undertow roller coaster">
+</div>
+
+<section>
+  <div class="wrap">
+    <h2>Ways to fight</h2>
+    <dl class="modes">
+      <div><dt>Tournament</dt><dd>Calypso's contest. Survive his battlegrounds and your wish is granted.</dd></div>
+      <div><dt>Challenge</dt><dd>Your pick of vehicle, battleground and opponents.</dd></div>
+      <div><dt>Endurance</dt><dd>One vehicle against an endless stream of opponents.</dd></div>
+      <div><dt>Hotwire</dt><dd>Everyone starts on foot. Find a combat vehicle and take it.</dd></div>
+      <div><dt>One Wish</dt><dd>A whole island, up to 99 opponents and a storm closing in.</dd></div>
+      <div><dt>Scrapyard</dt><dd>Pry scrap off wrecks, weld it onto your car and go again.</dd></div>
+      <div><dt>Splitscreen</dt><dd>Two players on one screen. Online play is coming later.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="install" id="install">
+  <div class="wrap">
+    <h2>Get it running</h2>
+    <ol class="steps">
+      <li><h3>Download and unpack</h3><p>Unpack the zip somewhere you can write to, such as Documents or a games folder. Not Program Files.</p></li>
+      <li><h3>Run the launcher</h3><p>Open CrossroadsLauncher.exe. Windows may warn that it doesn't know the program: choose "More info", then "Run anyway".</p></li>
+      <li><h3>Press Install, then Play</h3><p>The launcher fetches the game. Later it only downloads what changed, and it can repair a broken install.</p></li>
+    </ol>
+    <div class="need">
+      <div><h3>What you need</h3><p>Windows 10 or 11 (64-bit), a graphics card that supports Vulkan and about 5 GB of free space. Keyboard and mouse or a gamepad.</p></div>
+      <div><h3>Something broken?</h3><p>It's early, so probably. Please <a href="https://github.com/12feihu/crossroads/issues">tell us on GitHub</a>, with your graphics card and what you were doing.</p></div>
+    </div>
+    <p class="again" style="max-width:none"><a class="brush get" href="https://github.com/12feihu/crossroads/releases/latest/download/CrossroadsLauncher.zip">Download for Windows</a></p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap own">
+    <div><h2>Bring your old games</h2></div>
+    <div>
+      <p>Own Twisted Metal 2, Twisted Metal: Black or Twisted Metal (2012)? The launcher can bring in original vehicles, battlegrounds and music from your own copy. The game plays fine without them.</p>
+      <p class="r">Nothing from a game disc is included, and what the launcher makes stays on your computer. The importers aren't completely finished yet. For Twisted Metal (2012) we use Calypso to read your copy, but none of its team's own new vehicles are brought over, to respect and comply with their license.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap cols">
+    <div>
+      <p><b>A fan-made tribute.</b> This is not an official Twisted Metal game. It is not made, endorsed by or connected to Sony Interactive Entertainment or any other rights holder. It is free and is never sold.</p>
+      <p>Characters, vehicles, places and names from other games belong to their owners. If you own something shown here and would like it changed or removed, please <a href="https://github.com/12feihu/crossroads/issues">open an issue</a> and it will be taken out.</p>
+    </div>
+    <div>
+      <p>All of the game's own music is by <b>Silent Agony</b>.</p>
+      <p>Made with the Godot Engine and the Box3D physics engine. Much of the game's code, models, music and writing was made with the help of AI tools.</p>
+    </div>
+  </div>
+</footer>
+
+<audio id="theme" src="theme.mp3" preload="none" loop></audio>
+
+<script>
+const CARS = [
+  ["house_call","House Call","Dr. Winnie Achterberg","The last doctor in the county who still makes house calls. Nobody has ever called her twice.","Going Viral"],
+  ["brine_beast","Brine Beast","Dale \u201cHot Load\u201d Hensley","Nineteen years hauling brine out of the gas fields: water from a mile down, and a little bit hot.","Hot Brine"],
+  ["road_train","Road Train","Loretta \u201cDeadhead\u201d Pike","Thirty-one years a freight engineer. When the railroad tore up her line, she put the locomotive on tank tracks.","Coupler"],
+  ["dodgem","Dodgem","Wally Nudge","Thirty-eight years running the dodgems at Funland. He painted the NO BUMPING sign himself. Nobody ever read it.","Payback"],
+  ["redline","Redline","Marlene \u201cRed\u201d Kowalczyk","A retired drag racer who lost her last race by a hundredth of a second. She would like it back.","Overrev"],
+  ["lectro","Lectro","Odette Farrow","She built the best battery in the world. The company kept it, and locked her out of her own car.","Railgun"],
+  ["back_nine","Back Nine","Preston Vale","Banned from golf for life over one bad scorecard. He has been keeping score ever since.","Long Drive"],
+  ["dusk_dawn","Dusk & Dawn","Two riders, two choppers, one ride","A brother and sister who have never needed to finish a sentence in front of each other.","Jerry Can"]
+];
+const $ = id => document.getElementById(id);
+const row = $("row");
+function show(i){
+  const [id,name,driver,bio,special] = CARS[i];
+  $("v-name").textContent = name; $("v-driver").textContent = driver;
+  $("v-bio").textContent = bio; $("v-special").textContent = special;
+  const img = $("v-img");
+  img.classList.remove("in"); img.src = id + ".webp"; img.alt = name;
+  void img.offsetWidth; img.classList.add("in");
+  [...row.children].forEach((b,k) => b.setAttribute("aria-pressed", k === i));
+}
+CARS.forEach(([id,name],i) => {
+  const b = document.createElement("button"), m = document.createElement("img"), t = document.createElement("span");
+  b.type = "button"; b.setAttribute("aria-pressed", i === 0);
+  m.src = id + ".webp"; m.alt = ""; m.loading = "lazy"; t.textContent = name;
+  b.append(m, t); b.onclick = () => show(i); row.append(b);
+});
+
+const road = $("road"), still = matchMedia("(prefers-reduced-motion: reduce)");
+const roll = () => still.matches ? road.pause() : road.play().catch(() => {});
+roll(); still.addEventListener("change", roll);
+
+const theme = $("theme"), sound = $("sound");
+theme.volume = .5;
+sound.onclick = async () => {
+  if (theme.paused) { try { await theme.play(); } catch { return; } } else theme.pause();
+  const on = !theme.paused;
+  sound.setAttribute("aria-pressed", on);
+  sound.lastElementChild.textContent = on ? "Silent Agony: Crossroads theme" : "Play the theme";
+  $("ico").setAttribute("d", on ? "M6 5h4v14H6zM14 5h4v14h-4z" : "M8 5v14l11-7z");
+};
+
+fetch("https://api.github.com/repos/12feihu/crossroads/releases/latest")
+  .then(r => r.ok ? r.json() : null)
+  .then(r => { if (r && /^v[\d.]+$/.test(r.tag_name)) $("ver").textContent = "Free, version " + r.tag_name.slice(1); })
+  .catch(() => {});
+</script>
+</body>
+</html>
